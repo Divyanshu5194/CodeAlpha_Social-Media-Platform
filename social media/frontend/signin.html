@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - Instagram</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Lobster+Two:ital,wght@0,700&display=swap" rel="stylesheet">
+    <style>
+        .font-brand { 
+            font-family: 'Lobster Two', cursive;
+        }
+
+        input{
+            outline: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 flex items-center justify-center h-screen">
+    <div class="w-full max-w-sm">
+        <div class="bg-white border border-gray-300 rounded-lg p-8">
+            <h1 class="text-4xl text-center mb-8 font-brand">Instagram</h1>
+            <form id="signin-form">
+                <div class="mb-4">
+                    <input type="email" name="email" placeholder="Enter your email" class="w-full p-2 border bg-gray-50 rounded text-xs" required>
+                </div>
+                <div class="mb-6">
+                    <input type="password" name="password" placeholder="Password" class="w-full p-2 border bg-gray-50 rounded text-xs" required>
+                </div>
+                <button type="submit" class="w-full bg-blue-500 text-white p-2 rounded font-bold">Log In</button>
+            </form>
+            <p id="message" class="text-red-500 text-center text-sm mt-4 hidden"></p>
+        </div>
+        <div class="bg-white border border-gray-300 rounded-lg p-6 text-center mt-4">
+            <p class="text-sm">Don't have an account? <a href="./signup.html" class="text-blue-500 font-bold">Sign up</a></p>
+        </div>
+    </div>
+
+    <script src="auth.js" defer></script>
+    <script src="signin.js" defer></script>
+</body>
+</html>

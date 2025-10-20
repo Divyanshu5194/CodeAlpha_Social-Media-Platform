@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instagram</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lobster+Two:ital,wght@0,700&display=swap" rel="stylesheet">
+    <style>
+        .font-brand { font-family: 'Lobster Two', cursive; }
+        .default-avatar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9999px;
+            background-color: #e5e7eb;
+            overflow: hidden;
+        }
+        .default-avatar svg {
+            color: #9ca3af;
+            width: 80%;
+            height: 80%;
+        }
+        .like-animation {
+            animation: like-pop 0.4s ease;
+        }
+        @keyframes like-pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.25); }
+            100% { transform: scale(1); }
+        }
+        .follow-btn, [data-action="like"], .header-icon {
+            transition: all 0.2s ease-in-out;
+        }
+        .header-icon:hover {
+            transform: scale(1.1);
+            color: #6b7280;
+        }
+        .no-scroll {
+            overflow: hidden;
+        }
+        .modal-overlay { transition: opacity 0.3s ease; }
+        .modal-content { transition: transform 0.3s ease, opacity 0.3s ease; }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <header class="bg-white border-b border-gray-300 sticky top-0 z-10">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <div class="text-3xl font-brand instagram-gradient">Instagram</div>
+                <div class="flex items-center space-x-6">
+                    <svg aria-label="Home" class="header-icon h-7 w-7 cursor-pointer" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                    <svg aria-label="Messages" class="header-icon h-7 w-7 cursor-pointer" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="22" x2="11" y1="2" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    <svg aria-label="New post" class="header-icon h-7 w-7 cursor-pointer" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect height="18" rx="2" ry="2" width="18" x="3" y="3"></rect><line x1="12" x2="12" y1="8" y2="16"></line><line x1="8" x2="16" y1="12" y2="12"></line></svg>
+                    <div id="profile-section" class="flex items-center space-x-2"></div>
+                    <button id="logout-btn" class="header-icon">
+                        <svg aria-label="Logout" class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" x2="9" y1="12" y2="12"></line></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    <nav class="bg-white border-b border-gray-300">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-center space-x-8">
+                <button id="feed-btn" class="py-4 px-2 text-gray-500 font-semibold">Feed</button>
+                <button id="posts-btn" class="py-4 px-2 text-black border-b-2 border-black font-semibold">Posts</button>
+                <button id="profiles-btn" class="py-4 px-2 text-gray-500 font-semibold">Profiles</button>
+                <button id="suggestions-btn" class="py-4 px-2 text-gray-500 font-semibold">Suggestions</button>
+            </div>
+        </div>
+    </nav>
+
+
+    <main class="container mx-auto px-4 mt-8 max-w-xl">
+        <div id="feed-view" class="hidden"><div id="feed-container"></div></div>
+        <div id="posts-view"><div id="posts-container"></div></div>
+        <div id="profiles-view" class="hidden"><div id="profiles-container" class="grid grid-cols-1 md:grid-cols-2 gap-8"></div></div>
+        <div id="suggestions-view" class="hidden"><div class="bg-white p-4 rounded-lg border border-gray-300 max-w-md mx-auto"><h3 class="font-bold text-gray-800 mb-4 text-center">Suggestions For You</h3><div id="suggestions-container" class="space-y-2"></div></div></div>
+    </main>
+
+    <div id="comments-modal" class="modal-overlay fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 hidden opacity-0 z-50">
+        <div class="modal-content bg-white w-full max-w-md h-[60vh] rounded-xl flex flex-col shadow-xl transform scale-95 opacity-0">
+            <h2 class="text-center font-semibold py-3 border-b border-gray-200">Comments</h2>
+            <div id="modal-comments-container" class="flex-grow p-4 overflow-y-auto space-y-4">
+                </div>
+            <button id="close-modal-btn" class="absolute -top-3 -right-3 bg-white rounded-full p-1 z-20 shadow-lg">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
